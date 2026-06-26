@@ -21,7 +21,7 @@ No conjunto reproduzível aqui liberado (BTC h1, **n = 7.054**, ago/2025–jun/2
 | IC95% da parcial (bootstrap) | [0,27; 0,31] | [0,26; 0,31] | [0,28; 0,33] |
 | Skill direcional (assimetria do cone → retorno futuro) | −0,005 | −0,019 | +0,013 |
 
-O sinal de volatilidade sobrevive a controle pelas baselines (parcial ~0,29–0,31, robusto). O sinal direcional é **indistinguível de zero**.
+O sinal de volatilidade sobrevive a controle pelas baselines (parcial ~0,29–0,31, robusto). O sinal direcional é **indistinguível de zero**. E o sinal **generaliza**: replicado em cinco *majors* (BTC, ETH, SOL, XRP, BNB), a parcial é positiva e robusta em todos eles e em todos os horizontes (Seção 5.2), com força específica do ativo (mais forte em BTC e BNB, mais fraca em XRP).
 
 ---
 
@@ -109,25 +109,27 @@ Três verificações adicionais (Figura 5) reforçam que o sinal não é um acas
 ![Figura 5 — robustez](figures/fig5_robustness.png)
 *Figura 5. (A) Calibração: bom ranking, leve super-dispersão no topo. (B) Estabilidade: parcial positiva em 98% das janelas móveis de 30 dias. (C) O edge aparece em todos os regimes de volatilidade.*
 
-### 5.2 Generalização direta entre ativos (BTC vs ETH)
+### 5.2 Generalização direta entre ativos (5 *majors*)
 
-Além do pool descrito acima, rodamos o **mesmo** gerador de features (`kronos_features.py`, configuração idêntica) sobre ETH/USD na mesma janela (n≈7.055) e comparamos a parcial diretamente (Figura 6). O sinal **se mantém no ETH** — positivo e robusto (IC95% acima de zero) em todos os horizontes, com a mesma estrutura qualitativa do BTC: sem skill direcional (ρ ≈ 0), `volexp` confundida e resíduo limpo, estável no tempo (95% das janelas de 30 dias positivas) e razoavelmente calibrado (kvol 46,0% ≈ RV 47,4%).
+Rodamos o **mesmo** gerador de features (`kronos_features.py`, configuração idêntica) sobre **cinco** *majors* — BTC, ETH, SOL, XRP e BNB — na mesma janela (n≈7.054 cada) e comparamos a parcial diretamente (Figura 6). O resultado é o argumento de generalização mais forte do estudo: **as cinco curvas são positivas e robustas (IC95% acima de zero) em todos os horizontes**, com a mesma estrutura qualitativa do BTC (sem skill direcional, `volexp` confundida e resíduo limpo, estável no tempo). O sinal do Kronos sobre as baselines não é um artefato do BTC — reaparece em cinco ativos distintos.
 
-Duas diferenças honestas, porém:
+| Horizonte | BTC | BNB | ETH | SOL | XRP |
+|---|---|---|---|---|---|
+| 6h | +0,290 | +0,228 | +0,190 | +0,187 | +0,173 |
+| 12h | +0,288 | +0,265 | +0,212 | +0,217 | +0,183 |
+| 24h | +0,308 | +0,319 | +0,272 | +0,244 | +0,225 |
 
-- **Magnitude menor no curto prazo.** No 6h, ETH dá +0,19 contra +0,29 do BTC — coerente com o gradiente do pool (BTC > ETH > SOL). O Kronos lê o BTC melhor; no ETH-6h a própria Parkinson (0,452) já supera o Kronos cru (0,431), sobrando menos a agregar.
-- **Perfil de horizonte diferente.** A parcial do BTC é plana (~0,29–0,31); a do ETH **cresce com o horizonte** (0,19 → 0,21 → 0,27), alcançando o BTC em 24h. Ou seja, em alts o valor do Kronos tende a estar no horizonte médio (12–24h), não no curtíssimo.
+Duas regularidades, honestas:
 
-| Horizonte | BTC | ETH |
-|---|---|---|
-| 6h | +0,290 | +0,190 |
-| 12h | +0,288 | +0,212 |
-| 24h | +0,308 | +0,272 |
+- **Gradiente por ativo.** BTC e BNB são os mais fortes; XRP o mais fraco; ETH e SOL no meio. No curto prazo (6h) o BTC lidera com folga (+0,29). A força é claramente **específica do ativo** — o Kronos lê uns ativos melhor que outros.
+- **Perfil de horizonte.** Aqui está o padrão mais limpo: a parcial do **BTC é plana** (~0,29–0,31 em todos os horizontes), enquanto **todos os alts crescem com o horizonte** (BNB é o caso extremo: 0,23 → 0,32, cruzando o BTC em 24h). A leitura: nos alts, no curtíssimo prazo as próprias baselines (sobretudo a Parkinson) já são fortes e sobra pouco a agregar; o valor incremental do Kronos aparece mesmo é no horizonte **médio (12–24h)**. No BTC ele é uniforme, forte já no 6h.
 
-![Figura 6 — generalização BTC vs ETH](figures/fig6_generalization.png)
-*Figura 6. Parcial do Kronos sobre as baselines, por horizonte, em BTC vs ETH (barras de erro = IC95% bootstrap). O sinal generaliza, com força específica do ativo e perfil de horizonte distinto.*
+![Figura 6 A— generalização entre 5 majors](figures/fig6_generalization_a.png)
 
-> **Nota de reprodutibilidade:** a comparação é regenerada por `compare_assets.py`, que aceita quantos ativos se queira — basta apontar para os CSVs de features correspondentes. (Esta seção será expandida com mais ativos em atualizações futuras.)
+![Figura 6 B— generalização entre 5 majors](figures/fig6_generalization_b.png)
+*Figura 6. Parcial do Kronos sobre as baselines, por horizonte, em cinco majors (barras de erro = IC95% bootstrap). Todas positivas e robustas; BTC plano e forte no curto prazo, alts crescendo com o horizonte.*
+
+> **Nota de reprodutibilidade:** a comparação é regenerada por `compare_assets.py`, que aceita quantos ativos se queira — basta apontar o dicionário `ASSETS` para os CSVs de features correspondentes.
 
 ---
 
@@ -210,10 +212,9 @@ Decidida empiricamente ao longo do estudo:
 
 Arquivos liberados:
 
-- **`kronos_features.py`** — gerador autossuficiente das features (importa só a biblioteca Kronos). Configuração final embutida (Seção 8). Produz `features_kronos.csv`.
-- **`features_kronos.csv`** — o conjunto BTC h1 usado aqui (7.054 linhas).
-- **`features_kronos_eth.csv`** — o conjunto ETH h1 (7.055 linhas), para a comparação entre ativos.
-- **`make_plots.py`** — reproduz as Figuras 1–5 e imprime os números do paper a partir do CSV.
+- **`kronos_features.py`** — gerador autossuficiente das features (importa só a biblioteca Kronos). Configuração final embutida (Seção 8). Produz `features_kronos_<ativo>.csv`.
+- **`features_kronos_btc.csv`** … **`_eth`, `_sol`, `_xrp`, `_bnb`** — os cinco conjuntos h1 (n≈7.054 cada).
+- **`make_plots.py`** — reproduz as Figuras 1–5 (análise do BTC) e imprime os números do paper.
 - **`compare_assets.py`** — reproduz a Figura 6 (parcial por ativo); aceita N ativos via o dicionário `ASSETS`.
 
 Para reproduzir:
@@ -223,7 +224,7 @@ Para reproduzir:
 git clone https://github.com/shiyu-coder/Kronos.git && cd Kronos
 pip install torch pandas numpy scipy matplotlib einops huggingface_hub tqdm
 
-# 2) gerar as features (ou usar o features_kronos.csv liberado)
+# 2) gerar as features (ou usar os CSVs liberados)
 python kronos_features.py
 
 # 3) gerar as figuras e os números
@@ -235,7 +236,7 @@ python compare_assets.py
 
 ### Limitações
 
-Os resultados de **vol-skill, nulidade direcional, confusão de feature e generalização BTC↔ETH** são reproduzíveis nos CSVs liberados (BTC e ETH h1, n≈7.054 cada). Os resultados de **comparação com a IV** vêm do estudo ampliado, com dados próprios (Deribit), aqui descritos mas não incluídos. Tudo é **descritivo/estatístico**, não um backtest com *payoff* e custos — esse é, deliberadamente, o trabalho futuro nº 1. Dois ativos e ~10 meses ainda são uma janela limitada; o sinal varia com o ativo (gradiente BTC > ETH) e pode variar com o regime. *Atualizações futuras incluirão mais ativos.*
+Os resultados de **vol-skill, nulidade direcional, confusão de feature e generalização entre 5 majors** são reproduzíveis nos CSVs liberados (BTC, ETH, SOL, XRP, BNB h1, n≈7.054 cada). Os resultados de **comparação com a IV** vêm do estudo ampliado, com dados próprios (Deribit), aqui descritos mas não incluídos. Tudo é **descritivo/estatístico**, não um backtest com *payoff* e custos — esse é, deliberadamente, o trabalho futuro nº 1. Cinco ativos e ~10 meses fortalecem muito a generalização, mas ainda é uma janela única no tempo; o sinal varia com o ativo (gradiente BTC ≈ BNB > ETH ≈ SOL > XRP) e pode variar com o regime.
 
 ---
 
